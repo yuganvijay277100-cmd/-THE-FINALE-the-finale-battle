@@ -1,0 +1,665 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Finale</title><!-- ===================================================== --><!-- DESIGN BOOK                                           --><!-- Theme: Purple Puzzle Arena                            --><!-- Inspired by strategy survival puzzle games            --><!-- ===================================================== --><style>
+:root{ 
+--bg1:#140f2e;
+--bg2:#0b071a;
+--panel:#1c1638;
+--accent:#7c5cff;
+--accentGlow:#a88cff;
+--border:#332a66;
+--text:#ffffff;
+}
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Segoe UI, Arial, sans-serif;
+}
+
+body{
+background:radial-gradient(circle at top,var(--bg1),var(--bg2));
+color:var(--text);
+min-height:100vh;
+display:flex;
+flex-direction:column;
+animation:fadein 1s ease;
+}
+
+@keyframes fadein{
+from{opacity:0}
+to{opacity:1}
+}
+
+header{
+text-align:center;
+padding:25px;
+background:linear-gradient(90deg,#1a1340,#2a1d66);
+border-bottom:2px solid var(--border);
+}
+
+header h1{
+font-size:44px;
+letter-spacing:5px;
+color:var(--accentGlow);
+text-shadow:0 0 12px var(--accent);
+}
+
+header p{
+opacity:0.85;
+margin-top:6px;
+}
+
+nav{
+display:flex;
+justify-content:center;
+flex-wrap:wrap;
+padding:10px;
+background:#0f0b24;
+border-bottom:1px solid var(--border);
+}
+
+nav button{
+margin:5px;
+padding:10px 20px;
+border-radius:10px;
+border:1px solid var(--border);
+background:#1d1840;
+color:white;
+cursor:pointer;
+transition:0.2s;
+}
+
+nav button:hover{
+background:#332a7a;
+transform:translateY(-2px);
+}
+
+section{
+display:none;
+padding:40px;
+max-width:1100px;
+margin:auto;
+}
+
+.active{
+display:block;
+animation:slide 0.35s ease;
+}
+
+@keyframes slide{
+from{opacity:0;transform:translateY(15px)}
+to{opacity:1;transform:translateY(0)}
+}
+
+.card{
+background:var(--panel);
+padding:30px;
+border-radius:14px;
+border:1px solid var(--border);
+box-shadow:0 0 30px rgba(0,0,0,0.5);
+margin-bottom:25px;
+}
+
+.center{text-align:center}
+.big{font-size:26px}
+.spacer{height:25px}
+
+input,textarea,select{
+width:100%;
+padding:12px;
+margin-top:10px;
+border:none;
+border-radius:8px;
+background:#0e0a24;
+color:white;
+}
+
+button.primary{
+margin-top:12px;
+padding:12px;
+border:none;
+border-radius:8px;
+background:var(--accent);
+color:white;
+font-weight:bold;
+cursor:pointer;
+transition:0.2s;
+}
+
+button.primary:hover{
+background:#9a85ff;
+}
+
+.player{
+padding:10px;
+margin-top:8px;
+border-radius:6px;
+background:#161132;
+border:1px solid var(--border);
+}
+
+footer{
+margin-top:auto;
+text-align:center;
+padding:18px;
+font-size:14px;
+background:#090714;
+border-top:1px solid var(--border);
+}
+
+.puzzle{
+margin-top:18px;
+padding:18px;
+background:#16112e;
+border-radius:10px;
+border:1px solid var(--border);
+}
+
+.result{
+margin-top:8px;
+font-weight:bold;
+}
+
+.timer{
+margin-top:10px;
+font-size:18px;
+}
+
+.roastItem{
+margin-top:10px;
+padding:10px;
+background:#1a1540;
+border-radius:6px;
+}
+
+.levelBar{
+height:10px;
+background:#120f2e;
+border-radius:6px;
+overflow:hidden;
+margin-top:10px;
+}
+
+.levelFill{
+height:100%;
+background:var(--accent);
+width:0%;
+}
+
+</style></head><body><header>
+<h1>THE FINALE</h1>
+<p>Puzzle Survival • Strategy • Roast Arena</p>
+</header><nav>
+<button onclick="showPage('home')">Home</button>
+<button onclick="showPage('lobby')">Lobby</button>
+<button onclick="showPage('puzzles')">Puzzle Arena</button>
+<button onclick="showPage('arena')">Roast Finale</button>
+<button onclick="showPage('score')">Scoreboard</button>
+</nav><section id="home" class="active">
+<div class="card center">
+<h2>Welcome to The Finale</h2>
+<p>Solve puzzles, survive rounds, and reach the final roast battle.</p>
+<div class="spacer"></div>
+<p class="big">Prize: 🍬 Candy</p>
+</div>
+</section><section id="lobby">
+<div class="card">
+<h2>Multiplayer Lobby</h2>
+<input id="playerName" placeholder="Enter player name">
+<button class="primary" onclick="joinGame()">Join Lobby</button><div class="spacer"></div><h3>Players</h3>
+<div id="playerList"></div>
+</div>
+</section><section id="puzzles">
+<div class="card">
+<h2>Puzzle Arena</h2>
+<p>Complete all 40 levels.</p><div class="levelBar">
+<div class="levelFill" id="progress"></div>
+</div><div id="puzzleContainer"></div></div>
+</section><section id="arena">
+<div class="card">
+<h2>Roast Battle Finale</h2><input id="roastName" placeholder="Name">
+<textarea id="roastText" placeholder="Write your roast"></textarea>
+<button class="primary" onclick="submitRoast()">Submit Roast</button><div id="roastList"></div><div class="spacer"></div><h3>Vote Winner</h3>
+<select id="voteSelect"></select>
+<button class="primary" onclick="voteWinner()">Vote</button></div>
+</section><section id="score">
+<div class="card">
+<h2>Scoreboard</h2>
+<div id="scoreBoard"></div>
+<div class="timer" id="timer"></div>
+</div>
+</section><footer>
+The Finale • Puzzle Competition Game
+</footer><script>
+
+// =========================
+// PAGE NAV
+// =========================
+
+function showPage(id){
+
+let pages=document.querySelectorAll("section");
+pages.forEach(p=>p.classList.remove("active"));
+
+document.getElementById(id).classList.add("active");
+
+}
+
+// =========================
+// PLAYER SYSTEM
+// =========================
+
+let players=JSON.parse(localStorage.getItem("players")||"[]");
+
+function savePlayers(){
+localStorage.setItem("players",JSON.stringify(players));
+}
+
+function joinGame(){
+
+let name=document.getElementById("playerName").value;
+
+if(!name) return;
+
+let player={
+name:name,
+score:0,
+votes:0,
+level:0
+};
+
+players.push(player);
+savePlayers();
+
+renderPlayers();
+updateScore();
+updateVoteList();
+
+}
+
+function renderPlayers(){
+
+let list=document.getElementById("playerList");
+list.innerHTML="";
+
+players.forEach(p=>{
+
+let div=document.createElement("div");
+
+div.className="player";
+
+div.innerText=p.name;
+
+list.appendChild(div);
+
+});
+
+}
+
+renderPlayers();
+
+// =========================
+// SCOREBOARD
+// =========================
+
+function updateScore(){
+
+let board=document.getElementById("scoreBoard");
+board.innerHTML="";
+
+players.sort((a,b)=>b.score-a.score);
+
+players.forEach(p=>{
+
+let div=document.createElement("div");
+
+div.className="player";
+
+div.innerText=p.name+" | score:"+p.score+" | votes:"+p.votes;
+
+board.appendChild(div);
+
+});
+
+}
+
+updateScore();
+
+// =========================
+// TIMER
+// =========================
+
+let time=0;
+
+setInterval(()=>{
+
+time++;
+
+document.getElementById("timer").innerText="Game Time: "+time+"s";
+
+},1000);
+
+// =========================
+// PUZZLE ENGINE
+// =========================
+
+let puzzles=[];
+
+for(let i=1;i<=40;i++){
+
+puzzles.push({
+q:"Level "+i+" : What is "+i+" + "+(i*2)+" ?",
+a:(i+(i*2)).toString()
+});
+
+}
+
+let solved=0;
+
+function loadPuzzles(){
+
+let container=document.getElementById("puzzleContainer");
+
+puzzles.forEach((p,i)=>{
+
+let box=document.createElement("div");
+box.className="puzzle";
+
+box.innerHTML=`
+<h3>${p.q}</h3>
+<input id="pz${i}">
+<button class="primary" onclick="checkPuzzle(${i})">Submit</button>
+<div id="rs${i}" class="result"></div>
+`;
+
+container.appendChild(box);
+
+});
+
+}
+
+loadPuzzles();
+
+function checkPuzzle(i){
+
+let input=document.getElementById("pz"+i).value;
+let res=document.getElementById("rs"+i);
+
+if(input===puzzles[i].a){
+
+res.innerText="Correct";
+
+solved++;
+
+updateProgress();
+
+reward();
+
+}else{
+
+res.innerText="Wrong";
+
+}
+
+}
+
+function reward(){
+
+if(players.length>0){
+
+players[0].score+=5;
+savePlayers();
+updateScore();
+
+}
+
+}
+
+function updateProgress(){
+
+let percent=(solved/40)*100;
+
+document.getElementById("progress").style.width=percent+"%";
+
+if(solved===40){
+alert("All puzzles cleared. Go to the roast finale.");
+}
+
+}
+
+// =========================
+// ROAST ARENA
+// =========================
+
+function submitRoast(){
+
+let name=document.getElementById("roastName").value;
+let text=document.getElementById("roastText").value;
+
+if(!name||!text) return;
+
+let div=document.createElement("div");
+
+div.className="roastItem";
+
+div.innerHTML="<b>"+name+":</b> "+text;
+
+roastList.appendChild(div);
+
+}
+
+// =========================
+// VOTING SYSTEM
+// =========================
+
+function updateVoteList(){
+
+let select=document.getElementById("voteSelect");
+select.innerHTML="";
+
+players.forEach(p=>{
+
+let opt=document.createElement("option");
+opt.value=p.name;
+opt.innerText=p.name;
+
+select.appendChild(opt);
+
+});
+
+}
+
+updateVoteList();
+
+function voteWinner(){
+
+let name=document.getElementById("voteSelect").value;
+
+let p=players.find(x=>x.name===name);
+
+if(p){
+
+p.votes++;
+
+savePlayers();
+updateScore();
+
+checkWinner();
+
+}
+
+}
+
+// =========================
+// WINNER SYSTEM
+// =========================
+
+function checkWinner(){
+
+players.forEach(p=>{
+
+if(p.votes>=5){
+
+alert("Winner: "+p.name+" wins the candy 🍬");
+
+}
+
+});
+
+}
+
+// =========================
+// MULTIPLAYER SYNC
+// =========================
+
+window.addEventListener("storage",()=>{
+
+players=JSON.parse(localStorage.getItem("players")||"[]");
+
+renderPlayers();
+updateScore();
+updateVoteList();
+
+});
+
+// =========================
+// VOICE CHAT SYSTEM (WebRTC Prototype)
+// =========================
+
+let localStream;
+let peerConnection;
+let voiceActive=false;
+
+async function joinVoiceRoom(){
+
+if(voiceActive) return;
+
+try{
+
+localStream = await navigator.mediaDevices.getUserMedia({audio:true});
+
+peerConnection = new RTCPeerConnection();
+
+localStream.getTracks().forEach(track=>{
+peerConnection.addTrack(track,localStream);
+});
+
+monitorVoice(localStream);
+
+voiceActive=true;
+
+alert("Voice room joined. Microphone active.");
+
+}catch(e){
+alert("Microphone permission required for voice chat.");
+}
+
+}
+
+function leaveVoiceRoom(){
+
+if(localStream){
+localStream.getTracks().forEach(t=>t.stop());
+}
+
+voiceActive=false;
+
+alert("Left voice room");
+
+}
+
+// =========================
+// VOICE INDICATOR SYSTEM
+// =========================
+
+function monitorVoice(stream){
+
+const audioContext=new AudioContext();
+const analyser=audioContext.createAnalyser();
+const mic=audioContext.createMediaStreamSource(stream);
+
+mic.connect(analyser);
+
+const data=new Uint8Array(analyser.frequencyBinCount);
+
+function detect(){
+
+analyser.getByteFrequencyData(data);
+
+let volume=data.reduce((a,b)=>a+b)/data.length;
+
+if(volume>40){
+showVoiceIndicator(true);
+}else{
+showVoiceIndicator(false);
+}
+
+requestAnimationFrame(detect);
+}
+
+detect();
+
+}
+
+function showVoiceIndicator(active){
+
+let indicator=document.getElementById("voiceIndicator");
+
+if(!indicator) return;
+
+indicator.innerText=active?"🟢 Speaking":"⚫ Silent";
+
+}
+
+// =========================
+// VOICE CHANGER
+// =========================
+
+function voiceChanger(type){
+
+if(!localStream) return;
+
+const ctx=new AudioContext();
+const source=ctx.createMediaStreamSource(localStream);
+const gain=ctx.createGain();
+
+if(type==="robot") gain.gain.value=0.6;
+if(type==="deep") gain.gain.value=1.3;
+
+source.connect(gain);
+
+}
+
+// =========================
+// PLAYER STATS SYSTEM
+// =========================
+
+function showStats(){
+
+let totalPlayers=players.length;
+
+let totalScore=players.reduce((a,b)=>a+b.score,0);
+
+alert("Players: "+totalPlayers+" | Total Score: "+totalScore);
+
+}
+
+// =========================
+// REAL MULTIPLAYER HOOK
+// (placeholder for server)
+// =========================
+
+function connectServer(){
+
+console.log("Server connection placeholder for Socket.io multiplayer");
+
+}
+
+connectServer();
+
+</script></body>
+  </html>
